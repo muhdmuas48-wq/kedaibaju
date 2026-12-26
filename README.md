@@ -40,6 +40,40 @@ PowerShell blocks direct `npm`/`npx` in this environment; use `npm.cmd`.
 
    Open `http://localhost:3000` for the store and `http://localhost:3000/admin` for the admin panel. The seeded admin credentials are the `ADMIN_EMAIL`/`ADMIN_PASSWORD` values above. Demo products, the `RAYA10` coupon, and store settings are created by the seed.
 
+## Deployment (Docker/Compose)
+
+This is a Node/Express server, not a static Cloudflare Pages site. Do not deploy it with `npx wrangler deploy`; Cloudflare Pages/Workers would need a rewrite (Workers runtime, Neon HTTP driver, R2/Queues, and no local filesystem/in-process jobs). Use a Node/Docker host (VPS, Fly, Railway, Render) or Docker Compose; Cloudflare can proxy the public domain in front of the Node host.
+
+1. Create `.env` from `.env.example` and set production values:
+
+   ```env
+   NODE_ENV=production
+   USE_PGLITE=0
+   DATABASE_URL=<Neon pooled connection string with sslmode=require>
+   PAYMENT_WEBHOOK_SECRET=<long random secret>
+   ADMIN_EMAIL=<admin email>
+   ADMIN_PASSWORD=<at least 12 characters>
+   PUBLIC_BASE_URL=https://your-domain
+   PAYMENT_PROVIDER=mock
+   MOCK_PAYMENTS=true
+   ```
+
+   For real FPX, set `PAYMENT_PROVIDER` to `toyibpay` or `billplz`, provide the provider credentials, and set `MOCK_PAYMENTS=false`.
+
+2. Deploy:
+
+   ```powershell
+   docker compose build
+   docker compose run --rm app npm run db:migrate
+   docker compose run --rm app npm run db:seed
+   docker compose up -d
+   docker compose logs -f app
+   ```
+
+   The image runs `npm run db:migrate` before starting. The seed also upserts the admin; set `SEED_DEMO=false` if you do not want demo products. The `uploads` volume persists at `/app/public/uploads`; back it up. Put TLS/reverse proxy in front (production cookies are Secure) and set `PUBLIC_BASE_URL` to the public HTTPS URL.
+
+For Render/Fly/Railway, use the Dockerfile, mount a volume at `/app/public/uploads`, set the same environment variables, and run the migration/seed commands above. Do not run multiple app instances with the in-process jobs unless you move those jobs to an external scheduler.
+
 ## Tests
 
 ```powershell
@@ -66,7 +100,7 @@ For a real PostgreSQL database, set `DATABASE_URL` and `USE_PGLITE=0`, run migra
 - **Payments:** `mock` is fully functional locally. `toyibpay` and `billplz` adapters are present, but real provider credentials, endpoints, headers, and payload shapes must be validated against the current provider documentation before production. FPX/bank settlement is not live-tested here.
 - **Webhooks:** HMAC SHA-256 verification over the raw body, a raw-body router before JSON parsing, and idempotent event storage. If stock can no longer be resolved after a paid event, the order moves to `refund_pending` for manual/automated reconciliation.
 - **Admin security:** admin sessions use hashed tokens and HttpOnly/Secure/SameSite cookies, bcrypt cost 12, CSRF protection, login rate limiting, and trusted-origin checks. Money is stored in integer sen internally, with prices as `NUMERIC(12,2)`.
-- **Uploads:** admin image uploads are stored under `public/uploads` (gitignored) and served statically. Use persistent object storage or backups for production.
+- **Uploads:** admin image uploads are stored under `public/uploads` (gitignored) and served statically. Docker/Compose persists this at `/app/public/uploads` via the `uploads` volume; on other hosts use a persistent disk/volume or object storage.
 
 ## Known limitations
 
