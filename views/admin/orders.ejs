@@ -1,0 +1,79 @@
+<%- include('partials/head') %>
+
+<% const exportParams = new URLSearchParams(); %>
+<% if (filters.status !== 'all') exportParams.set('status', filters.status); %>
+<% if (filters.paymentStatus !== 'all') exportParams.set('payment_status', filters.paymentStatus); %>
+<% if (filters.q) exportParams.set('q', filters.q); %>
+<% if (filters.from) exportParams.set('from', filters.from); %>
+<% if (filters.to) exportParams.set('to', filters.to); %>
+<% const params = exportParams; %>
+
+<div class="admin-toolbar">
+  <form class="filter-bar admin-filter" method="get" action="/admin/orders">
+    <input type="search" name="q" value="<%= filters.q %>" placeholder="ID / nama / emil...">
+    <select name="status" aria-label="Status pesanan">
+      <option value="all" <%= filters.status === 'all' ? 'selected' : '' %>>Semua status</option>
+      <option value="pending_payment" <%= filters.status === 'pending_payment' ? 'selected' : '' %>>Menunggu bayar</option>
+      <option value="paid" <%= filters.status === 'paid' ? 'selected' : '' %>>Dibayar</option>
+      <option value="failed" <%= filters.status === 'failed' ? 'selected' : '' %>>Gagal</option>
+      <option value="cancelled" <%= filters.status === 'cancelled' ? 'selected' : '' %>>Dibatalkan</option>
+      <option value="refund_pending" <%= filters.status === 'refund_pending' ? 'selected' : '' %>>Menunggu refund</option>
+      <option value="refunded" <%= filters.status === 'refunded' ? 'selected' : '' %>>Refaham</option>
+    </select>
+    <select name="payment_status" aria-label="Status FPX">
+      <option value="all" <%= filters.paymentStatus === 'all' ? 'selected' : '' %>>Semua FPX</option>
+      <option value="pending" <%= filters.paymentStatus === 'pending' ? 'selected' : '' %>>Pending</option>
+      <option value="paid" <%= filters.paymentStatus === 'paid' ? 'selected' : '' %>>Paid</option>
+      <option value="failed" <%= filters.paymentStatus === 'failed' ? 'selected' : '' %>>Failed</option>
+      <option value="refunded" <%= filters.paymentStatus === 'refunded' ? 'selected' : '' %>>Refunded</option>
+    </select>
+    <label>Daripada <input type="date" name="from" value="<%= filters.from %>"></label>
+    <label>Kehadiran <input type="date" name="to" value="<%= filters.to %>"></label>
+    <button type="submit" class="button button-small">Tapis</button>
+    <a class="button button-ghost button-small" href="/admin/orders">Reset</a>
+    <a class="button button-ghost button-small" href="/admin/orders/export.csv?<%= exportParams.toString() %>">Eksport CSV</a>
+  </form>
+</div>
+
+<div class="card admin-table-card">
+  <p class="muted"><%= total %> pesanan · halaman <%= page %> / <%= pages %></p>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>ID</th><th>Tarikh</th><th>Pelanggan</th><th class="num">Item</th><th class="num">Jumlah</th><th>Status</th><th>FPX</th><th>Tindakan</th></tr></thead>
+      <tbody>
+        <% if (orders.length === 0) { %>
+          <tr><td colspan="8">Tiada pesanan sesuai.</td></tr>
+        <% } else { orders.forEach((order) => { %>
+          <tr>
+            <td><a href="/admin/orders/<%= order.id %>"><%= order.order_code %></a></td>
+            <td class="muted"><%= formatDateTime(order.created_at) %></td>
+            <td><%= order.customer_name %><br><span class="muted"><%= order.email %></span></td>
+            <td class="num"><%= order.item_count %></td>
+            <td class="num"><%= formatRings(order.total) %></td>
+            <td><span class="badge"><%= order.status %></span></td>
+            <td><span class="badge"><%= order.payment_status %><%= order.payment_reference ? ` · ${order.payment_reference}` : '' %></span></td>
+            <td><a class="button button-ghost button-small" href="/admin/orders/<%= order.id %>">Buka</a></td>
+          </tr>
+        <% }); } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (pages > 1) { %>
+    <nav class="pagination" aria-label="Paginasi">
+      <% if (page > 1) { %>
+        <% const prevParams = new URLSearchParams(params.toString()); %>
+        <% prevParams.set('page', String(page - 1)); %>
+        <a class="button button-ghost button-small" href="/admin/orders?<%= prevParams.toString() %>">Sebelum</a>
+      <% } %>
+      <span>Halaman <%= page %> daripada <%= pages %></span>
+      <% if (page < pages) { %>
+        <% const nextParams = new URLSearchParams(params.toString()); %>
+        <% nextParams.set('page', String(page + 1)); %>
+        <a class="button button-ghost button-small" href="/admin/orders?<%= nextParams.toString() %>">Selepas</a>
+      <% } %>
+    </nav>
+  <% } %>
+</div>
+
+<%- include('partials/bottom') %>

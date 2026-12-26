@@ -1,0 +1,146 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container product-page">
+  <nav class="breadcrumb" aria-label="Laluan">
+    <a href="/#katalog">Katalog</a>
+    <span>/</span>
+    <a href="/?category=<%= product.category %>"><%= product.categoryLabel %></a>
+    <span>/</span>
+    <span><%= product.name %></span>
+  </nav>
+
+  <div class="product-layout">
+    <section class="product-gallery" aria-label="Galeri produk">
+      <div class="gallery-main">
+        <img id="galleryMain" src="<%= product.images[0] %>" alt="<%= product.name %>">
+      </div>
+      <% if (product.images.length > 1) { %>
+        <div class="gallery-thumbs">
+          <% product.images.forEach((image, index) => { %>
+            <button type="button" data-gallery-image="<%= image %>" aria-label="Tunjukkan gambar <%= index + 1 %>">
+              <img src="<%= image %>" alt="Gambar <%= index + 1 %>">
+            </button>
+          <% }); %>
+        </div>
+      <% } %>
+    </section>
+
+    <section class="product-summary">
+      <p class="eyebrow"><%= product.categoryLabel %> · <%= product.fulfillmentLabel %></p>
+      <h1><%= product.name %></h1>
+      <p class="product-price product-price-large"><%= formatRings(product.price) %></p>
+
+      <div class="badge-row">
+        <span class="badge badge-stock"><%= product.stockLabel %></span>
+        <span class="badge"><%= product.fulfillmentLabel %></span>
+        <% if (product.fulfillmentMode === 'pre_order') { %>
+          <span class="badge badge-accent">Sila pesan sebelum tamat tempahan</span>
+        <% } %>
+      </div>
+
+      <% if (product.fulfillmentMode === 'pre_order') { %>
+        <p class="shipping-note">
+          Pre-Order: unit ini ditetapkan untuk turunan dalam <strong><%= product.leadTimeLabel %></strong>.
+          Stok yang dipaparkan ialah peruntukan drop, bukan stok fizikal di kilang.
+        </p>
+      <% } else { %>
+        <p class="shipping-note">Ready stock: stok dikunci semasa tempahan dan pembayaran. Jika pembayaran gagal, stok dikembalikan automatik.</p>
+      <% } %>
+
+      <form id="variant-form" class="variant-form">
+        <label for="variantSelect">Pilih saiz &amp; warna</label>
+        <select id="variantSelect" name="variantId">
+          <% const activeVariants = product.variants.filter((variant) => variant.is_active); %>
+          <% if (activeVariants.length === 0) { %>
+            <option value="">Tiada varian tersedia</option>
+          <% } %>
+          <% activeVariants.forEach((variant) => { %>
+            <option value="<%= variant.id %>"
+                    data-stock="<%= variant.stockQuantity %>"
+                    data-family="<%= variant.is_family_set ? 'true' : 'false' %>"
+                    <%= variant.stockQuantity <= 0 ? 'disabled' : '' %>>
+              <%= variant.size %> · <%= variant.color %><%= variant.stockQuantity <= 0 ? ' — Sold out' : '' %>
+            </option>
+          <% }); %>
+        </select>
+
+        <div class="variant-row">
+          <div>
+            <label for="quantity">Kuantiti</label>
+            <input id="quantity" type="number" name="quantity" value="1" min="1" step="1" inputmode="numeric">
+          </div>
+          <div class="variant-stock" id="variantStock">
+            Stok: -
+          </div>
+        </div>
+
+        <button type="button" id="addToCart" class="button button-primary button-full" disabled>
+          Tambah ke keranjang
+        </button>
+        <p class="form-note" id="addToCartNote" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="product-description">
+        <h3>Deskripsi</h3>
+        <p><%= product.description %></p>
+        <% if (product.story) { %>
+          <h3>Cerita drop</h3>
+          <p><%= product.story %></p>
+        <% } %>
+      </div>
+
+      <details class="size-chart">
+        <summary>Carta saiz</summary>
+        <% const entries = Object.entries(product.size_chart || {}); %>
+        <% if (entries.length === 0) { %>
+          <p>Tiada carta saiz diambil bagi produk ini.</p>
+        <% } else { %>
+          <table>
+            <thead>
+              <tr><th scope="col">Saiz</th><th scope="col">Ukuran</th></tr>
+            </thead>
+            <tbody>
+              <% entries.forEach(([size, measurement]) => { %>
+                <tr><th scope="row"><%= size %></th><td><%= measurement %></td></tr>
+              <% }); %>
+            </tbody>
+          </table>
+        <% } %>
+      </details>
+
+      <p class="secure-note">Bayaran FPX disahkan di server. Kunci API pemproses pembayaran tidak pernah dihantar ke browser.</p>
+    </section>
+  </div>
+
+  <% if (related.length > 0) { %>
+    <section class="section related-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Terdapat kaitan</p>
+          <h2>Mungkin juga cocok</h2>
+        </div>
+      </div>
+      <div class="product-grid">
+        <% related.forEach((product) => { %>
+          <a class="product-card" href="/products/<%= encodeURIComponent(product.slug) %>">
+            <div class="product-media">
+              <img src="<%= product.image %>" alt="<%= product.name %>" loading="lazy">
+              <div class="product-badges">
+                <span class="badge badge-stock"><%= product.stockLabel %></span>
+                <span class="badge"><%= product.fulfillmentLabel %></span>
+              </div>
+            </div>
+            <div class="product-body">
+              <p class="product-category"><%= product.categoryLabel %></p>
+              <h2><%= product.name %></h2>
+              <p class="product-price"><%= formatRings(product.price) %></p>
+            </div>
+          </a>
+        <% }); %>
+      </div>
+    </section>
+  <% } %>
+</main>
+
+<%- include('partials/footer') %>

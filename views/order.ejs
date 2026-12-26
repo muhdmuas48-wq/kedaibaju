@@ -1,0 +1,115 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container order-page"
+      data-order-page
+      data-order-code="<%= order.orderCode %>"
+      data-order-token="<%= token %>"
+      data-order-status="<%= order.status %>">
+  <p class="eyebrow">Resit &amp; status pesanan</p>
+  <div class="order-header">
+    <div>
+      <h1><%= order.orderCode %></h1>
+      <p class="page-lede">Terbit <%= formatDateTime(order.createdAt) %> · <%= order.email %></p>
+    </div>
+    <div class="order-badges">
+      <span id="orderStatusBadge" class="badge <%= order.status === 'paid' ? 'badge-paid' : (order.status === 'pending_payment' ? 'badge-pending' : '') %>">
+        <%= order.status === 'pending_payment' ? 'Menunggu pembayaran' : order.status === 'paid' ? 'Dibayar' : order.status === 'refunded' ? 'Refaham' : order.status === 'refund_pending' ? 'Menunggu semakan/refund' : order.status === 'cancelled' ? 'Dibatalkan' : 'Gagal' %>
+      </span>
+      <span id="paymentStatusBadge" class="badge">
+        <%= order.paymentStatus === 'paid' ? 'FPX dibayar' : order.paymentStatus === 'refunded' ? 'FPX refaham' : order.paymentStatus === 'failed' ? 'FPX gagal' : 'FPX pending' %>
+      </span>
+    </div>
+  </div>
+
+  <div id="orderAlerts">
+    <% if (order.status === 'pending_payment') { %>
+      <div class="alert alert-info">Pesanan ini menunggu pembayaran FPX. Stok dilindungi selama tempoh pembayaran; jika tidak dibayar, stok akan dikembalikan secara automatik.</div>
+    <% } %>
+    <% if (order.status === 'refund_pending') { %>
+      <div class="alert alert-warning">Pembayaran berjaya tetapi stok tidak dapat dikunci. Pesanan ini menunggu semakan/refund. Sila hubungi bantuan dengan ID pesanan ini.</div>
+    <% } %>
+    <% if (order.failureReason) { %>
+      <div class="alert alert-warning"><%= order.failureReason %></div>
+    <% } %>
+  </div>
+
+  <div class="order-layout">
+    <section class="card order-items-card">
+      <h2>Item pesanan</h2>
+      <div class="table-wrap">
+        <table class="data-table order-items-table">
+          <thead>
+            <tr><th>Item</th><th class="num">Kuantiti</th><th class="num">Harga</th><th class="num">Jumlah</th></tr>
+          </thead>
+          <tbody>
+            <% order.items.forEach((item) => { %>
+              <tr>
+                <td>
+                  <strong><%= item.productName %></strong>
+                  <span class="muted"><%= item.variantLabel %></span>
+                  <% if (item.imageUrl) { %><img class="order-thumb" src="<%= item.imageUrl %>" alt=""><% } %>
+                </td>
+                <td class="num"><%= item.quantity %></td>
+                <td class="num"><%= formatRings(item.unitPrice) %></td>
+                <td class="num"><%= formatRings(item.lineTotal) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Alamat &amp; hubungi</h2>
+      <div class="address-grid">
+        <div>
+          <h3>Penghantaran</h3>
+          <p>
+            <%= order.customerName %><br>
+            <%= order.address.address_line1 %><br>
+            <%= order.address.address_line2 %><br>
+            <%= order.address.city %>, <%= order.address.postcode %>, <%= order.address.state %><br>
+            <span class="muted">Zon: <%= order.address.shippingZone === 'sabah_sarawak' ? 'Sabah & Sarawak' : 'Semenanjung' %></span>
+          </p>
+        </div>
+        <div>
+          <h3>Hubungi</h3>
+          <p><%= order.email %><br><span class="muted"><%= order.phone %></span></p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card order-summary-card">
+      <h2>Ringkasan</h2>
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd><%= formatRings(order.subtotal) %></dd></div>
+        <% if (order.discountCode) { %>
+          <div><dt>Diskaun (<%= order.discountCode %>)</dt><dd>-<%= formatRings(order.discountAmount) %></dd></div>
+        <% } %>
+        <div><dt>Pos</dt><dd><%= formatRings(order.shippingFee) %></dd></div>
+        <div class="total-row"><dt>Jumlah</dt><dd><%= formatRings(order.total) %></dd></div>
+      </dl>
+
+      <h2>Pembayaran</h2>
+      <p>
+        Pemproses: <strong><%= order.paymentProvider || '—' %></strong><br>
+        Rujukan: <span id="paymentReference"><%= order.paymentReference || 'Belum ada' %></span>
+      </p>
+      <p class="form-note">Status FPX dikemas kini melalui webhook terkod dan disahkan signature.</p>
+
+      <button type="button" class="button button-ghost button-full" id="printReceipt">Cetak resit</button>
+      <p class="form-note">Simpan resit ini untuk rekod. Keseluruhan tempahan: <%= order.status === 'paid' ? 'dibayar' : order.status %>.</p>
+    </aside>
+  </div>
+
+  <section class="card timeline-card">
+    <h2>Temporaliti</h2>
+    <ul class="timeline">
+      <li><span>Tempahan dibuat</span><strong><%= formatDateTime(order.createdAt) %></strong></li>
+      <% if (order.paidAt) { %><li><span>Pembayaran berjaya</span><strong><%= formatDateTime(order.paidAt) %></strong></li><% } %>
+      <% if (order.cancelledAt) { %><li><span>Dibatalkan / refaham</span><strong><%= formatDateTime(order.cancelledAt) %></strong></li><% } %>
+      <li><span>Kemas kini terakhir</span><strong><%= formatDateTime(order.updatedAt) %></strong></li>
+    </ul>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

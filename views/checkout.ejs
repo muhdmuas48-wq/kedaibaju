@@ -1,0 +1,83 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container checkout-page" data-checkout-page data-default-token="<%= token %>">
+  <p class="eyebrow">Checkout</p>
+  <h1>Selesaikan pesanan anda.</h1>
+  <p class="page-lede">Semua kiraan pos, diskaun, dan stok disahkan oleh server. Anda hanya perlu mengisi alamat dan melanjutkan FPX.</p>
+
+  <div id="checkoutError" class="alert alert-error" role="alert" hidden></div>
+
+  <div class="checkout-grid">
+    <form id="checkout-form" class="checkout-form card">
+      <h2>Alamat penghantaran</h2>
+      <div class="form-grid">
+        <label>Nama penerima
+          <input name="customerName" type="text" autocomplete="name" required minlength="2">
+        </label>
+        <label>Emil
+          <input name="customerEmail" type="email" autocomplete="email" required>
+        </label>
+        <label>No. telefon MY
+          <input name="customerPhone" type="tel" autocomplete="tel" placeholder="0123456789" required>
+        </label>
+        <label class="span-2">Alamat deret 1
+          <input name="addressLine1" type="text" autocomplete="address-line1" required minlength="5" placeholder="No. rumah, jalan, taman">
+        </label>
+        <label class="span-2">Alamat deret 2 (pilihan)
+          <input name="addressLine2" type="text" autocomplete="address-line2" placeholder="Kampung, surat biasa, dll.">
+        </label>
+        <label>Bandar/kota
+          <input name="city" type="text" autocomplete="address-level2" required minlength="2">
+        </label>
+        <label>Poskod
+          <input name="postcode" type="text" inputmode="numeric" autocomplete="postal-code" required pattern="\d{5}" title="Poskod 5 digit">
+        </label>
+        <label class="span-2">Negeri
+          <select name="state" required>
+            <% states.forEach((state) => { %>
+              <option value="<%= state %>" <%= state === 'Selangor' ? 'selected' : '' %>><%= state %></option>
+            <% }); %>
+          </select>
+        </label>
+      </div>
+
+      <div class="coupon-row">
+        <label for="couponCode">Kod diskaun</label>
+        <div>
+          <input id="couponCode" name="couponCode" type="text" placeholder="Contoh: RAYA10" autocomplete="off">
+          <button type="button" id="applyCoupon" class="button button-ghost button-small">Guna</button>
+        </div>
+      </div>
+      <p id="couponMessage" class="form-note" role="status" aria-live="polite"></p>
+
+      <fieldset class="payment-fieldset">
+        <legend>Pembayaran FPX</legend>
+        <p>FPX online banking melalui pemproses pembayaran Malaysia. Anda akan dialihkan ke halaman gateway selepas tempahan dicipta. Mod sandbox/mock digunakan untuk ujian lokal.</p>
+        <div class="payment-pill">FPX · online banking</div>
+      </fieldset>
+
+      <div class="checkout-form-actions">
+        <button type="submit" id="placeOrder" class="button button-primary button-full">Tambah ke pesanan &amp; bayar FPX</button>
+        <p class="form-note">Stok dikunci selama tempoh pembayaran. Jika bayaran gagal atau tamat tempoh, stok akan dikembalikan automatik.</p>
+      </div>
+    </form>
+
+    <aside class="checkout-summary" aria-label="Ringkasan pesanan">
+      <h2>Ringkasan</h2>
+      <div id="cartLines" class="summary-lines">
+        <p class="loading-card">Memuatkan keranjang...</p>
+      </div>
+      <dl id="quoteTotals" class="totals">
+        <div><dt>Subtotal</dt><dd data-total="subtotal">-</dd></div>
+        <div><dt>Diskaun</dt><dd data-total="discount">-</dd></div>
+        <div><dt>Pos</dt><dd data-total="shipping">-</dd></div>
+        <div class="total-row"><dt>Jumlah</dt><dd data-total="total">-</dd></div>
+      </dl>
+      <p class="summary-note" id="quoteNote"></p>
+      <a class="button button-ghost button-full" href="/cart">Kembali ke keranjang</a>
+    </aside>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

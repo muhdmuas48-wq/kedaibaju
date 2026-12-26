@@ -1,0 +1,108 @@
+<%- include('partials/head') %>
+
+<% const editing = product !== null; %>
+<% const variants = editing && product.variants.length > 0 ? product.variants : [{ id: '', sku: '', size: '', color: '', price: '', stock_quantity: '', weight_grams: 600, is_family_set: false, is_active: true }, { id: '', sku: '', size: '', color: '', price: '', stock_quantity: '', weight_grams: 600, is_family_set: false, is_active: true }, { id: '', sku: '', size: '', color: '', price: '', stock_quantity: '', weight_grams: 600, is_family_set: false, is_active: true }]; %>
+
+<form method="post" action="/admin/products<%= editing ? `/${product.id}` : '' %>" class="admin-form">
+  <section class="card">
+    <h2><%= editing ? 'Maklumat produk' : 'Produk baru' %></h2>
+    <div class="form-grid">
+      <label>Nama
+        <input name="name" type="text" required minlength="2" value="<%= editing ? product.name : '' %>">
+      </label>
+      <label>Slug (kosongkan untuk auto)
+        <input name="slug" type="text" value="<%= editing ? product.slug : '' %>" placeholder="baju-melayu-musafir">
+      </label>
+      <label>Kategori
+        <select name="category" required>
+          <option value="baju_melayu" <%= editing && product.category === 'baju_melayu' ? 'selected' : '' %>>Baju Melayu</option>
+          <option value="kurung" <%= editing && product.category === 'kurung' ? 'selected' : '' %>>Kurung</option>
+          <option value="sedondon" <%= editing && product.category === 'sedondon' ? 'selected' : '' %>>Sedondon</option>
+        </select>
+      </label>
+      <label>Mod penghantaran
+        <select name="fulfillment_mode" required>
+          <option value="ready" <%= editing && product.fulfillment_mode === 'ready' ? 'selected' : '' %>>Ready Stock</option>
+          <option value="pre_order" <%= editing && product.fulfillment_mode === 'pre_order' ? 'selected' : '' %>>Pre-Order</option>
+        </select>
+      </label>
+      <label>Harga panduan (RM)
+        <input name="price" type="number" step="0.01" min="0" value="<%= editing ? product.price : '' %>">
+      </label>
+      <label>Hari pre-order
+        <input name="pre_order_lead_days" type="number" min="0" value="<%= editing ? product.pre_order_lead_days : 0 %>">
+      </label>
+      <label>Pengguliran stok rendah
+        <input name="low_stock_threshold" type="number" min="0" value="<%= editing ? product.low_stock_threshold : 5 %>">
+      </label>
+      <label>Status
+        <select name="is_active">
+          <option value="1" <%= !editing || product.is_active ? 'selected' : '' %>>Aktif</option>
+          <option value="0" <%= editing && !product.is_active ? 'selected' : '' %>>Diarkibkan</option>
+        </select>
+      </label>
+      <label class="span-2">Deskripsi
+        <textarea name="description" rows="3"><%= editing ? product.description : '' %></textarea>
+      </label>
+      <label class="span-2">Cerita drop
+        <textarea name="story" rows="3"><%= editing ? product.story : '' %></textarea>
+      </label>
+      <label class="span-2">URL gambar (satu setiap baris atau JSON array)
+        <textarea name="image_urls" rows="4" placeholder="/images/baju-melayu-1.svg&#10;https://contoh.com/gambar-2.jpg"><%= editing ? product.image_urls.join('\n') : '' %></textarea>
+      </label>
+      <label class="span-2">Carta saiz (JSON objek)
+        <textarea name="size_chart" rows="5" placeholder='{"S":"Peft 34 cm / Lingkar 96 cm","M":"Peft 36 cm / Lingkar 100 cm"}'><%= editing ? JSON.stringify(product.size_chart, null, 2) : '' %></textarea>
+      </label>
+    </div>
+
+    <div class="upload-row">
+      <input type="file" id="imageUpload" accept="image/jpeg,image/png,image/webp,image/gif">
+      <button type="button" id="uploadImage" class="button button-ghost button-small">Unggah imej</button>
+      <span id="uploadMessage" class="form-note"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-heading">
+      <h2>Varian</h2>
+      <button type="button" id="addVariant" class="button button-ghost button-small">Tambah varian</button>
+    </div>
+    <p class="muted">SKU perlu unik. Stok ialah unit boleh dijual; stok dikantung semasa tempahan dan dibalikkan jika pembayaran gagal/tamat tempoh.</p>
+    <div id="variantEditor">
+      <% variants.forEach((variant, index) => { %>
+        <div class="variant-editor" data-variant-row>
+          <input type="hidden" name="variant_id[]" value="<%= variant.id || '' %>">
+          <label>SKU <input name="variant_sku[]" type="text" value="<%= variant.sku || '' %>" placeholder="BM-MUS-M-NEROLI"></label>
+          <label>Saiz <input name="variant_size[]" type="text" value="<%= variant.size || '' %>" placeholder="M"></label>
+          <label>Warna <input name="variant_color[]" type="text" value="<%= variant.color || '' %>" placeholder="Neroli"></label>
+          <label>Harga <input name="variant_price[]" type="number" step="0.01" min="0" value="<%= variant.price !== '' && variant.price !== undefined ? variant.price : '' %>"></label>
+          <label>Stok <input name="variant_stock[]" type="number" min="0" value="<%= variant.stock_quantity !== '' && variant.stock_quantity !== undefined ? variant.stock_quantity : '' %>"></label>
+          <label>Berat (g) <input name="variant_weight[]" type="number" min="0" value="<%= variant.weight_grams || 600 %>"></label>
+          <label>Status
+            <select name="variant_active[]">
+              <option value="1" <%= !variant || variant.is_active ? 'selected' : '' %>>Aktif</option>
+              <option value="0" <%= variant && !variant.is_active ? 'selected' : '' %>>Tiada</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="variant_family[]" value="<%= index %>" <%= variant.is_family_set ? 'checked' : '' %>> Set keluarga</label>
+          <label class="check"><input type="checkbox" name="variant_delete[]" value="<%= variant.id || '' %>"> Padam</label>
+          <button type="button" class="button button-ghost button-small" data-remove-variant>Buang baris</button>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+
+  <div class="admin-form-actions">
+    <button type="submit" class="button button-primary"><%= editing ? 'Simpan produk' : 'Cipta produk' %></button>
+    <a class="button button-ghost" href="/admin/products">Batal</a>
+  </div>
+</form>
+
+<% if (editing) { %>
+  <form method="post" action="/admin/products/<%= product.id %>/delete" class="admin-danger-zone" data-confirm="Padam produk ini? Jika ada pesanan lama, produk akan diarkibkan.">
+    <button type="submit" class="button button-danger">Padam produk</button>
+    <span class="muted">Produk dengan pesanan lama akan diarkibkan dan tidak muncul di katalog.</span>
+  </form>
+<% } %>
+
+<%- include('partials/bottom') %>

@@ -1,0 +1,11 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container" style="padding: 5rem 0 6rem; text-align: center;">
+  <p class="eyebrow">404</p>
+  <h1>Hal tidak dijumpai</h1>
+  <p class="page-lede" style="margin: 0 auto 1.5rem;"><%= typeof message !== 'undefined' ? message : 'Hal yang anda cari tidak wujud.' %></p>
+  <a class="button button-primary" href="/">Kembali ke katalog</a>
+</main>
+
+<%- include('partials/footer') %>

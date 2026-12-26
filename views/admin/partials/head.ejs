@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title : 'Panel admin · Raya Drop' %></title>
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="brand brand-sidebar" href="/admin"><span class="brand-mark">R</span><span class="brand-text">Raya<em>Drop</em></span></a>
+    <span class="admin-label">Panel admin</span>
+    <nav>
+      <a href="/admin" class="<%= path === '/admin' ? 'active' : '' %>">Dashboard</a>
+      <a href="/admin/products" class="<%= path.startsWith('/admin/products') ? 'active' : '' %>">Produk &amp; varian</a>
+      <a href="/admin/orders" class="<%= path.startsWith('/admin/orders') ? 'active' : '' %>">Pesanan</a>
+      <a href="/admin/settings" class="<%= path.startsWith('/admin/settings') ? 'active' : '' %>">Seting drop</a>
+    </nav>
+    <div class="admin-sidebar-footer">
+      <span class="muted"><%= admin ? admin.email : 'Admin' %></span>
+      <form method="post" action="/admin/logout">
+        <button type="submit" class="button button-ghost button-small">Log keluar</button>
+      </form>
+    </div>
+  </aside>
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div>
+        <span class="muted">Raya Drop</span>
+        <h1><%= path.startsWith('/admin/products') ? 'Produk & varian' : path.startsWith('/admin/orders') ? 'Pesanan' : path.startsWith('/admin/settings') ? 'Seting drop' : 'Dashboard' %></h1>
+      </div>
+      <div class="admin-topbar-actions">
+        <a class="button button-ghost button-small" href="/">Lihat kedai</a>
+        <a class="button button-primary button-small" href="/admin/products/new">Tambah produk</a>
+      </div>
+    </header>
+    <main class="admin-content">
+      <% if (msg) { %><div class="alert alert-info"><%= msg %></div><% } %>
+      <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>

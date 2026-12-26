@@ -1,0 +1,49 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container mock-pay-page" data-mock-page
+      data-order-code="<%= order.orderCode %>"
+      data-order-token="<%= token %>"
+      data-order-status="<%= order.status %>">
+  <p class="eyebrow">Sandbox pembayaran</p>
+  <h1>Simulasikan FPX</h1>
+  <p class="page-lede">
+    Halaman ini hanya untuk ujian lokal. Klik "Bayar sebenar (mock)" untuk menghantar webhook bertanda tangan
+    yang mengesahkan status pembayaran dan mengubah stok. Dalam pengeluaran, ganti dengan FPX sebenar.
+  </p>
+
+  <div class="mock-layout">
+    <section class="card mock-bill">
+      <div class="mock-bill-head">
+        <span>Raya Drop</span>
+        <span class="badge">Mock FPX</span>
+      </div>
+      <p class="mock-order"><strong><%= order.orderCode %></strong></p>
+      <p class="mock-amount"><%= formatRings(order.total) %></p>
+      <p class="mock-status">Status: <span id="mockStatus">menunggu pembayaran</span></p>
+      <div class="mock-actions">
+        <button type="button" id="simulatePaid" class="button button-primary">Bayar sebenar (mock)</button>
+        <button type="button" id="simulateFailed" class="button button-ghost">Simulasikan gagal</button>
+      </div>
+      <p id="mockMessage" class="form-note" role="status" aria-live="polite"></p>
+    </section>
+
+    <aside class="card mock-summary">
+      <h2>Ringkasan</h2>
+      <ul>
+        <% order.items.forEach((item) => { %>
+          <li>
+            <span><%= item.quantity %> × <%= item.productName %> — <%= item.variantLabel %></span>
+            <span><%= formatRings(item.lineTotal) %></span>
+          </li>
+        <% }); %>
+      </ul>
+      <dl class="totals">
+        <div><dt>Jumlah</dt><dd><%= formatRings(order.total) %></dd></div>
+      </dl>
+      <p class="form-note">Setelah pembayaran berjaya, anda akan diarah ke resit pesanan.</p>
+    </aside>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

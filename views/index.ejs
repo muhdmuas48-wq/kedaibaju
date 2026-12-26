@@ -1,0 +1,135 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="daftar-atas">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Limited drop · Raya <%= currentYear %></p>
+        <h1>Warna Raya,<br><em>tempahan terhad.</em></h1>
+        <p class="hero-lede">
+          Koleksi baju Melayu, kurung, dan sedondon untuk kekad, kenduri, dan hantaran.
+          Setiap unit terhad dengan status stok dan mod penghantaran yang jelas.
+        </p>
+        <div class="countdown" data-countdown data-target="<%= new Date(settings.launch_at).toISOString() %>" data-sales-open="<%= settings.sales_open %>">
+          <div><span data-unit="days">00</span><small>Hari</small></div>
+          <div><span data-unit="hours">00</span><small>Jam</small></div>
+          <div><span data-unit="minutes">00</span><small>Minit</small></div>
+          <div><span data-unit="seconds">00</span><small>Detik</small></div>
+        </div>
+        <p class="drop-status" data-drop-role="status">Memasang timer pelancaran...</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#katalog">Lihat katalog</a>
+          <a class="button button-ghost" href="#kararah-cara">Cara tempahan</a>
+        </div>
+        <div class="hero-proof">
+          <span>FPX</span>
+          <span>Pos automation</span>
+          <span>Waiting room</span>
+          <span>Ready stock / pre-order</span>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-orbit"></div>
+        <div class="hero-image-frame">
+          <img src="/images/baju-melayu-1.svg" alt="Contoh model baju Melayu Raya Drop">
+        </div>
+        <div class="hero-tag hero-tag-one">Raya 2026</div>
+        <div class="hero-tag hero-tag-two">Limited stock</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="katalog">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Katalog drop</p>
+          <h2>Pilihan Raya, setiap unit terhitung</h2>
+        </div>
+        <p class="section-aside">
+          Tapis mengikut kategori atau cari nama produk. Status stok dan mod sedia hantar / pre-order ditampilkan untuk setiap kad.
+        </p>
+      </div>
+
+      <form class="filter-bar" method="get" action="/" role="search">
+        <div class="category-chips" aria-label="Tapis kategori">
+          <a class="chip <%= activeCategory === 'all' ? 'chip-active' : '' %>" href="/?q=<%= encodeURIComponent(search) %>">Semua</a>
+          <a class="chip <%= activeCategory === 'baju_melayu' ? 'chip-active' : '' %>" href="/?category=baju_melayu&q=<%= encodeURIComponent(search) %>">Baju Melayu</a>
+          <a class="chip <%= activeCategory === 'kurung' ? 'chip-active' : '' %>" href="/?category=kurung&q=<%= encodeURIComponent(search) %>">Kurung</a>
+          <a class="chip <%= activeCategory === 'sedondon' ? 'chip-active' : '' %>" href="/?category=sedondon&q=<%= encodeURIComponent(search) %>">Sedondon</a>
+        </div>
+        <div class="search-form">
+          <input type="search" name="q" value="<%= search %>" placeholder="Cari produk..." aria-label="Cari produk">
+          <button type="submit" class="button button-small">Cari</button>
+        </div>
+      </form>
+
+      <% if (products.length === 0) { %>
+        <div class="empty-state">
+          <h3>Tiada produk untuk tapisan ini.</h3>
+          <p>Cuba kategori atau kata kunci yang lain.</p>
+          <a class="button button-ghost" href="/">Tunjukkan semua</a>
+        </div>
+      <% } else { %>
+        <div class="product-grid">
+          <% products.forEach((product) => { %>
+            <a class="product-card" href="/products/<%= encodeURIComponent(product.slug) %>">
+              <div class="product-media">
+                <img src="<%= product.image %>" alt="<%= product.name %>" loading="lazy">
+                <div class="product-badges">
+                  <span class="badge badge-stock"><%= product.stockLabel %></span>
+                  <span class="badge"><%= product.fulfillmentLabel %></span>
+                </div>
+              </div>
+              <div class="product-body">
+                <p class="product-category"><%= product.categoryLabel %></p>
+                <h2><%= product.name %></h2>
+                <p class="product-price"><%= formatRings(product.price) %></p>
+                <p class="product-foot">
+                  <span><%= product.fulfillmentLabel === 'Pre-Order' ? `Pre-order · ${product.leadTimeLabel}` : 'Ready stock' %></span>
+                  <span><%= product.variants.length %> varian</span>
+                </p>
+              </div>
+            </a>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="kararah-cara">
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Kararah tempahan</p>
+          <h2>Jelas sebelum bayaran</h2>
+        </div>
+      </div>
+      <div class="info-grid">
+        <article class="info-card">
+          <span class="info-number">01</span>
+          <h3>Ready stock vs pre-order</h3>
+          <p>Produk ready stock memaparkan stok fizikal. Pre-order menunjukkan unit peruntukan untuk turun; tempahan dikekalkan sementara semasa pembayaran dan stok tidak boleh dijual kepada orang lain.</p>
+        </article>
+        <article class="info-card">
+          <span class="info-number">02</span>
+          <h3>Ruang tunggu</h3>
+          <p>Apabila trafik memuncak, anda akan masuk giliran sebelum check-out. Sistem mengadilkan giliran dan hanya membenarkan satu tempahan setiap token.</p>
+        </article>
+        <article class="info-card">
+          <span class="info-number">03</span>
+          <h3>FPX & stok selamat</h3>
+          <p>Pembayaran FPX melalui pemproses Malaysia. Stok dikunci semasa proses bayaran; webhook yang disahkan mengubah status kepada paid, dan gagal/tamat masa mengembalikan stok.</p>
+        </article>
+        <article class="info-card">
+          <span class="info-number">04</span>
+          <h3>Pos & diskaun</h3>
+          <p>Pos dikira automatik ikut negeri (Semenanjung / Sabah & Sarawak) dan berat. Kod diskaun ditolak subtotal yang sah sebelum pos dikira.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

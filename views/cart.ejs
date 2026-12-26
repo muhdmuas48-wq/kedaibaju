@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container cart-page" data-cart-page>
+  <p class="eyebrow">Keranjang</p>
+  <h1>Baju anda, sementara rapi.</h1>
+  <p class="page-lede">Semua harga dan stok disahkan semula oleh server semasa anda meneruskan ke check-out.</p>
+
+  <div id="cartContent" class="cart-layout" aria-live="polite">
+    <div class="card loading-card">Memuatkan keranjang...</div>
+  </div>
+
+  <div class="cart-actions">
+    <a class="button button-ghost" href="/#katalog">Teruskan membeli</a>
+    <a class="button button-primary" id="checkoutLink" href="/checkout">Pergi ke check-out</a>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <a class="brand" href="/"><span class="brand-mark">R</span><span class="brand-text">Raya<em>Drop</em></span></a>
+    <p class="eyebrow">Admin access</p>
+    <h2>Log masuk panel</h2>
+    <p class="page-lede">Halaman ini terlindung. Gunakan akaun admin dengan peranan admin.</p>
+
+    <% if (error) { %><div class="alert alert-error"><%= error %></div><% } %>
+
+    <form method="post" action="/admin/login">
+      <input type="hidden" name="next" value="<%= next %>">
+      <label>Email
+        <input type="email" name="email" autocomplete="username" required>
+      </label>
+      <label>Kata laluan
+        <input type="password" name="password" autocomplete="current-password" required minlength="8">
+      </label>
+      <button type="submit" class="button button-primary button-full">Log masuk</button>
+    </form>
+
+    <p class="form-note">Kunci API pembayaran dan kata laluan admin tidak pernah muncul di front-end.</p>
+  </main>
+</body>
+</html>

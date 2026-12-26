@@ -1,0 +1,62 @@
+<%- include('partials/head') %>
+
+<div class="admin-toolbar">
+  <form class="filter-bar admin-filter" method="get" action="/admin/products">
+    <input type="search" name="q" value="<%= filters.q %>" placeholder="Cari nama atau slug...">
+    <select name="category" aria-label="Kategori">
+      <option value="all" <%= filters.category === 'all' ? 'selected' : '' %>>Semua kategori</option>
+      <option value="baju_melayu" <%= filters.category === 'baju_melayu' ? 'selected' : '' %>>Baju Melayu</option>
+      <option value="kurung" <%= filters.category === 'kurung' ? 'selected' : '' %>>Kurung</option>
+      <option value="sedondon" <%= filters.category === 'sedondon' ? 'selected' : '' %>>Sedondon</option>
+    </select>
+    <select name="active" aria-label="Status">
+      <option value="all" <%= filters.active === 'all' ? 'selected' : '' %>>Semua status</option>
+      <option value="active" <%= filters.active === 'active' ? 'selected' : '' %>>Aktif</option>
+      <option value="archived" <%= filters.active === 'archived' ? 'selected' : '' %>>Diarkibkan</option>
+    </select>
+    <button type="submit" class="button button-small">Tapis</button>
+    <a class="button button-ghost button-small" href="/admin/products">Reset</a>
+  </form>
+  <a class="button button-primary button-small" href="/admin/products/new">Produk baru</a>
+</div>
+
+<div class="card admin-table-card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Gambar</th><th>Produk</th><th>Kategori</th><th class="num">Harga</th><th>Varian</th><th class="num">Stok</th><th>Mod</th><th>Status</th><th>Tindakan</th></tr>
+      </thead>
+      <tbody>
+        <% if (products.length === 0) { %>
+          <tr><td colspan="9">Tiada produk sesuai.</td></tr>
+        <% } else { products.forEach((product) => { %>
+          <tr>
+            <td><img class="thumb" src="<%= product.image %>" alt=""></td>
+            <td>
+              <strong><%= product.name %></strong><br>
+              <span class="muted">/products/<%= product.slug %> · <%= product.variant_count %> varian</span>
+            </td>
+            <td><%= product.category %></td>
+            <td class="num"><%= formatRings(product.price) %></td>
+            <td><%= product.active_variant_count %> aktif / <%= product.variant_count %></td>
+            <td class="num"><%= product.total_stock %></td>
+            <td><%= product.fulfillmentLabel %><% if (product.fulfillment_mode === 'pre_order') { %><br><span class="muted"><%= product.pre_order_lead_days %> hari</span><% } %></td>
+            <td>
+              <% if (product.is_active) { %><span class="badge badge-paid">Aktif</span><% } else { %><span class="badge">Diarkibkan</span><% } %>
+            </td>
+            <td>
+              <div class="inline-actions">
+                <a class="button button-ghost button-small" href="/admin/products/<%= product.id %>/edit">Edit</a>
+                <form method="post" action="/admin/products/<%= product.id %>/delete" data-confirm="Padam produk ini? Pesanan lama akan mengarkibkan produk.">
+                  <button type="submit" class="button button-small button-danger">Padam</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }); } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/bottom') %>

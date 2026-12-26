@@ -1,0 +1,149 @@
+<%- include('partials/head') %>
+
+<div class="admin-toolbar">
+  <a class="button button-ghost button-small" href="/admin/orders">← Semua pesanan</a>
+  <span class="muted"><%= order.order_code %> · dikemas kini <%= formatDateTime(order.updated_at) %></span>
+</div>
+
+<div class="order-detail-grid">
+  <div class="stack">
+    <section class="card">
+      <h2>Pesanan &amp; item</h2>
+      <p>
+        <strong><%= order.customer_name %></strong><br>
+        <span class="muted"><%= order.email %> · <%= order.phone %></span>
+      </p>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Jumlah</th></tr></thead>
+          <tbody>
+            <% order.items.forEach((item) => { %>
+              <tr>
+                <td>
+                  <strong><%= item.product_name %></strong><br>
+                  <span class="muted"><%= item.variant_label %> · SKU <%= item.variant_id %></span>
+                </td>
+                <td class="num"><%= item.quantity %></td>
+                <td class="num"><%= formatRings(item.unit_price) %></td>
+                <td class="num"><%= formatRings(item.line_total) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <dl class="totals">
+        <div><dt>Subtotal</dt><dd><%= formatRings(order.subtotal) %></dd></div>
+        <% if (order.discount_code) { %><div><dt>Diskaun</dt><dd>-<%= formatRings(order.discount_amount) %></dd></div><% } %>
+        <div><dt>Pos</dt><dd><%= formatRings(order.shipping_fee) %></dd></div>
+        <div class="total-row"><dt>Jumlah</dt><dd><%= formatRings(order.total) %></dd></div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Alamat &amp; pembayaran</h2>
+      <p>
+        <%= order.address_line1 %><br>
+        <%= order.address_line2 %><br>
+        <%= order.city %>, <%= order.postcode %>, <%= order.state %><br>
+        <span class="muted">Zon: <%= order.shipping_zone === 'sabah_sarawak' ? 'Sabah & Sarawak' : 'Semenanjung' %> · <%= order.discount_code || 'Tiada diskaun' %></span>
+      </p>
+      <dl class="totals">
+        <div><dt>Status pesanan</dt><dd><%= order.status %></dd></div>
+        <div><dt>Status FPX</dt><dd><%= order.payment_status %></dd></div>
+        <div><dt>Pemproses</dt><dd><%= order.payment_provider || '—' %></dd></div>
+        <div><dt>Rujukan</dt><dd><%= order.payment_reference || 'Belum ada' %></dd></div>
+        <div><dt>Gagal / nota</dt><dd><%= order.failure_reason || '—' %></dd></div>
+        <div><dt>Dibayar / dibatalkan</dt><dd><%= formatDateTime(order.paid_at) %> / <%= formatDateTime(order.cancelled_at) %></dd></div>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Tindakan admin</h2>
+      <p class="muted">Batal: hanya untuk pesanan belum berbayar; mengembalikan stok yang ditahan. Refaham: untuk pesanan dibayar; mengembalikan stok yang dikongsi. Untuk refaham sebenar, jalankan pembayaran pembalikan di dashboard gateway juga.</p>
+      <div class="action-grid">
+        <form method="post" action="/admin/orders/<%= order.id %>/status" class="action-form">
+          <label>Tindakan
+            <select name="action">
+              <option value="cancel">Batal pesanan</option>
+              <option value="refund">Refaham pesanan</option>
+            </select>
+          </label>
+          <label>Nota
+            <input type="text" name="reason" value="Tindakan oleh admin">
+          </label>
+          <button type="submit" class="button button-danger">Simpan tindakan</button>
+        </form>
+        <div class="card mini">
+          <h3>Nota keselamatan</h3>
+          <ul class="plain-list">
+            <li>Stok muktamad hanya ditukar melalui transaksi dan webhook idempotent.</li>
+            <li>Kadang-kadang webhook tertinggal; semak senarai webhook di bawah.</li>
+            <li>Jangan commit kunci gateway ke repo atau front-end.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Resevasi stok</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Varian</th><th class="num">Qty</th><th>Status</th><th>Tempat tamat</th></tr></thead>
+          <tbody>
+            <% if (order.reservations.length === 0) { %><tr><td colspan="4">Tiada resevasi.</td></tr><% } else { order.reservations.forEach((reservation) => { %>
+              <tr>
+                <td><%= reservation.product_name %> · <%= reservation.sku %> (<%= reservation.size %> · <%= reservation.color %>)</td>
+                <td class="num"><%= reservation.quantity %></td>
+                <td><span class="badge"><%= reservation.status %></span></td>
+                <td class="muted"><%= formatDateTime(reservation.expires_at) %></td>
+              </tr>
+            <% }); } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Webhook pembayaran</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Masa</th><th>Provider</th><th>Kunci idempoten</th><th>Event</th><th>Status</th><th>Error</th></tr></thead>
+          <tbody>
+            <% if (order.webhooks.length === 0) { %><tr><td colspan="6">Tiada webhook.</td></tr><% } else { order.webhooks.forEach((webhook) => { %>
+              <tr>
+                <td class="muted"><%= formatDateTime(webhook.received_at) %></td>
+                <td><%= webhook.provider %></td>
+                <td class="mono"><%= webhook.idempotency_key %></td>
+                <td><%= webhook.event_type || '—' %></td>
+                <td><span class="badge"><%= webhook.status %></span></td>
+                <td class="muted"><%= webhook.error || '—' %></td>
+              </tr>
+            <% }); } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <aside class="stack">
+    <section class="card">
+      <h2>Ringkasan</h2>
+      <dl class="totals">
+        <div><dt>Jumlah</dt><dd><%= formatRings(order.total) %></dd></div>
+        <div><dt>Status</dt><dd><%= order.status %></dd></div>
+        <div><dt>FPX</dt><dd><%= order.payment_status %></dd></div>
+      </dl>
+      <p class="muted"><%= order.items.length %> item · <%= order.reservations.length %> resevasi.</p>
+    </section>
+    <section class="card">
+      <h3>Pautan</h3>
+      <ul class="plain-list">
+        <li><a href="/admin/orders">Senarai pesanan</a></li>
+        <li><a href="/admin/settings">Seting drop</a></li>
+      </ul>
+      <p class="form-note">Resit pelanggan hanya dapat dibuka dengan token akses yang dihantar kepada pembayar.</p>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/bottom') %>

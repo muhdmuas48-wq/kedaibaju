@@ -1,0 +1,62 @@
+<%- include('partials/head') %>
+
+<form method="post" action="/admin/settings" class="stack-form">
+  <div class="admin-grid two">
+    <section class="card">
+      <h2>Jualan &amp; drop</h2>
+      <label>Jualan dibuka
+        <select name="sales_open">
+          <option value="1" <%= settings.sales_open ? 'selected' : '' %>>Buka</option>
+          <option value="0" <%= !settings.sales_open ? 'selected' : '' %>>Tutup</option>
+        </select>
+      </label>
+      <label>Waktu pelancaran (timezone server)
+        <input type="datetime-local" name="launch_at" value="<%= new Date(settings.launch_at).toISOString().slice(0, 16) %>" required>
+      </label>
+      <label>Tempoh kunci stok (minit)
+        <input type="number" name="payment_hold_minutes" min="1" max="240" value="<%= settings.payment_hold_minutes %>" required>
+      </label>
+      <label>Had items pesanan
+        <input type="number" name="max_items_per_order" min="1" max="200" value="<%= settings.max_items_per_order %>" required>
+      </label>
+      <label>Had kuantiti setiap varian
+        <input type="number" name="max_quantity_per_variant" min="1" max="100" value="<%= settings.max_quantity_per_variant %>" required>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Ruang tunggu</h2>
+      <label>Ruang tunggu
+        <select name="waiting_room_enabled">
+          <option value="1" <%= settings.waiting_room_enabled ? 'selected' : '' %>>Diaktifkan</option>
+          <option value="0" <%= !settings.waiting_room_enabled ? 'selected' : '' %>>Dimatikan</option>
+        </select>
+      </label>
+      <label>Kapasiti adil setiap tick
+        <input type="number" name="waiting_capacity" min="1" max="1000" value="<%= settings.waiting_capacity %>" required>
+      </label>
+      <label>Intertick (ms)
+        <input type="number" name="waiting_interval_ms" min="500" max="60000" step="100" value="<%= settings.waiting_interval_ms %>" required>
+      </label>
+    </section>
+  </div>
+
+  <div class="card">
+    <div class="form-actions">
+      <button type="submit" class="button button-primary">Simpan seting</button>
+      <a class="button button-ghost" href="/admin">Kembali</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <h2>Nota pentadbiran</h2>
+  <ul class="plain-list">
+    <li>Stok pada <code>product_variants</code> ialah stok boleh dijual; resevasi menurunkannya secara atomik.</li>
+    <li>Kod diskaun dikendalikan dalam jalur transaksi; habis kuota akan menggulung transaksi.</li>
+    <li>Pemproses pembayaran: set <code>PAYMENT_PROVIDER</code> kepada <code>mock</code>, <code>toyibpay</code>, atau <code>billplz</code>.</li>
+    <li>Untuk ujian FPX, gunakan mock dengan <code>PAYMENT_WEBHOOK_SECRET</code> dan halaman /payments/mock.</li>
+  </ul>
+</div>
+
+<%- include('partials/bottom') %>

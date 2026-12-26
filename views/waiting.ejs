@@ -1,0 +1,22 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main class="container waiting-page" data-waiting-page>
+  <p class="eyebrow">Ruang tunggu</p>
+  <h1>Satu giliran pada satu masa.</h1>
+  <p class="page-lede">Trafik check-out sedang sibuk. Sistem akan mengurus giliran anda, mengunci stok untuk pesanan yang berjaya, dan mengembalikan stok jika pembayaran gagal.</p>
+
+  <div id="waitingStatus" class="card waiting-card">
+    <p class="waiting-label">Nama giliran</p>
+    <p id="waitingPosition" class="waiting-position">Menyiapkan...</p>
+    <p id="waitingMessage" class="page-lede">Sila jangan muat turun halaman ini.</p>
+    <div id="waitingSpinner" class="spinner" aria-hidden="true"></div>
+  </div>
+
+  <div class="waiting-actions">
+    <button type="button" id="restartWaiting" class="button button-ghost">Masuk semula</button>
+    <a class="button button-ghost" href="/cart">Kembali ke keranjang</a>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

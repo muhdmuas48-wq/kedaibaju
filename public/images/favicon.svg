@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0d3b34"/>
+  <path d="M14 18h36v28H14z" fill="none" stroke="#c9a466" stroke-width="2"/>
+  <path d="M24 12v16M40 12v16" stroke="#c9a466" stroke-width="2"/>
+  <text x="32" y="43" text-anchor="middle" font-family="Georgia, serif" font-size="20" fill="#f7efe1">R</text>
+</svg>
