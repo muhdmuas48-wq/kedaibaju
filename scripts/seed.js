@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { config } from '../src/config.js';
+import { config, assertConfig } from '../src/config.js';
 import { query, transaction } from '../src/db.js';
 
 const demoProducts = [
@@ -231,7 +231,7 @@ export async function seedDatabase() {
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  config.assertConfig();
+  assertConfig();
   seedDatabase().catch((error) => {
     console.error('[seed] failed:', error.message);
     process.exit(1);

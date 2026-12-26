@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { config } from '../src/config.js';
+import { config, assertConfig } from '../src/config.js';
 import { exec, query, transaction } from '../src/db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -41,7 +41,7 @@ export async function runMigrations() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  config.assertConfig();
+  assertConfig();
   runMigrations()
     .then(() => process.exit(0))
     .catch((error) => {
